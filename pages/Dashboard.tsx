@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { listProperties, listLeads, type LeadRow } from '../services/backendData';
 import { listGenerations, type Profile } from '../services/supabase';
+import { CanalProListings } from '../components/CanalProListings';
 
 interface DashboardProps {
   profile: Profile | null;
@@ -54,6 +55,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ profile, onNavigate }) => 
         </h1>
         <p className="text-slate-500 text-sm">Números reais da sua conta.</p>
       </div>
+      <CanalProListings />
       {error && <p className="text-red-700 bg-red-50 border border-red-200 rounded-lg p-3 text-sm">{error}</p>}
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
         {cards.map((card) => (
