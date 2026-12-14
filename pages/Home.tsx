@@ -14,7 +14,7 @@ export const Home: React.FC<HomeProps> = ({ properties, onBoost }) => {
   const [activeType, setActiveType] = useState<ListingType | 'all'>('all');
   
   // Smart Insight State
-  const [smartInsight, setSmartInsight] = useState<{answer: string, sources: any[]} | null>(null);
+  const [smartInsight, setSmartInsight] = useState<{answer: string, sources: any[], grounded?: boolean, fallbackUsed?: boolean} | null>(null);
   const [isSearchingInsights, setIsSearchingInsights] = useState(false);
   const [smartInsightError, setSmartInsightError] = useState<string | null>(null);
 
@@ -147,6 +147,11 @@ export const Home: React.FC<HomeProps> = ({ properties, onBoost }) => {
               <div className="prose prose-sm max-w-none text-indigo-900 leading-relaxed">
                   {smartInsight.answer}
               </div>
+              {smartInsight.fallbackUsed && (
+                  <p className="mt-3 text-xs font-semibold text-amber-700">
+                      Busca em tempo real indisponível agora; resposta gerada sem fontes atuais.
+                  </p>
+              )}
               {smartInsight.sources.length > 0 && (
                   <div className="mt-4 pt-4 border-t border-indigo-200/50">
                       <p className="text-[10px] font-black uppercase text-indigo-400 mb-2">Fontes Verificadas (Google Search):</p>

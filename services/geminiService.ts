@@ -42,9 +42,11 @@ export const generatePerfectFlow = async (property: Property): Promise<FlowNode[
   return parseJSON<FlowNode[]>(text, []);
 };
 
-export const getSmartMarketInsights = async (query: string): Promise<{ answer: string; sources: any[] }> => {
-  const { text, sources } = await generateAiText(query, { useSearch: true });
-  return { answer: text, sources };
+export const getSmartMarketInsights = async (
+  query: string,
+): Promise<{ answer: string; sources: any[]; grounded?: boolean; fallbackUsed?: boolean }> => {
+  const { text, sources, grounded, fallbackUsed } = await generateAiText(query, { useSearch: true });
+  return { answer: text, sources, grounded, fallbackUsed };
 };
 
 export const analyzeNeighborhood = async (loc: string): Promise<string> => {

@@ -175,6 +175,15 @@ function isModelUnavailable(error: any): boolean {
   return upstreamStatus(error) === 404;
 }
 
+// Google Search/Maps grounding has its own quota and project permissions.
+// A plain-text call can succeed with the same key/model while a grounded
+// call returns 429/403 (or 400 when grounding is unsupported for the
+// request), so grounded text falls back to an ungrounded answer instead
+// of failing the screen.
+function isGroundingFailure(error: any): boolean {
+  return [400, 403, 429].includes(upstreamStatus(error));
+}
+
 // Try the configured model first; on 404 (model shut down or not enabled for
 // this project/key) retry once per supported fallback. Logs carry only the
 // action, model name and upstream status — never prompts or the API key.
@@ -201,7 +210,7 @@ function sanitizedFailure(action: string, error: any): { status: number; code: s
   // Log only action + upstream status. Never log prompts, tokens, or the key.
   console.error('[api/ai]', { action, upstreamStatus: status });
   if (status === 429) {
-    return { status: 429, code: 'AI_QUOTA', message: 'A IA atingiu o limite de uso agora. Tente novamente em alguns minutos.' };
+    return { status: 429, code: 'AI_QUOTA', message: 'O limite de uso da conta Gemini foi atingido agora. Tente novamente em alguns minutos.' };
   }
   if (status === 401 || status === 403) {
     return { status: 502, code: 'AI_ACCESS', message: 'A IA está sem acesso neste projeto. Verifique faturamento e permissões do projeto Gemini.' };
@@ -248,7 +257,7 @@ export default async function handler(req: any, res: any) {
     return fail(res, 400, 'INVALID_ACTION', 'Ação de IA inválida.');
   }
   if (rateLimited(req, action)) {
-    return fail(res, 429, 'RATE_LIMITED', 'Muitas solicitações de IA. Aguarde um pouco e tente novamente.');
+    return fail(res, 429, 'RATE_LIMITED', 'Limite local de solicitações atingido neste acesso. Aguarde um minuto e tente novamente.');
   }
 
   const apiKey = process.env.GEMINI_API_KEY;
@@ -273,23 +282,46 @@ export default async function handler(req: any, res: any) {
       if (body.useMaps === true) tools.push({ googleMaps: {} });
       // temperature is accepted from the client for compatibility but not
       // forwarded: Gemini 3+ removed sampling parameters.
-      const response: any = await withModelFallback(
-        action,
-        modelChain(TEXT_MODEL, [DEFAULT_TEXT_MODEL, 'gemini-3.8-flash']),
-        (model) => withTimeout(ai.models.generateContent({
-          model,
-          contents: body.contents,
-          config: {
-            systemInstruction: body.systemInstruction,
-            responseMimeType: body.json === true ? 'application/json' : undefined,
-            responseSchema: body.responseSchema,
-            tools: tools.length ? tools : undefined,
-          },
-        }), 55_000),
-      );
+      const callText = (activeTools: any[], systemInstruction: string | undefined) =>
+        withModelFallback(
+          action,
+          modelChain(TEXT_MODEL, [DEFAULT_TEXT_MODEL, 'gemini-3.8-flash']),
+          (model) => withTimeout(ai.models.generateContent({
+            model,
+            contents: body.contents,
+            config: {
+              systemInstruction,
+              responseMimeType: body.json === true ? 'application/json' : undefined,
+              responseSchema: body.responseSchema,
+              tools: activeTools.length ? activeTools : undefined,
+            },
+          }), 55_000),
+        );
+      let response: any;
+      let fallbackUsed = false;
+      try {
+        response = await callText(tools, body.systemInstruction);
+      } catch (error: any) {
+        if (!tools.length || !isGroundingFailure(error)) throw error;
+        fallbackUsed = true;
+        console.error('[api/ai]', {
+          action,
+          upstreamStatus: upstreamStatus(error),
+          fallback: 'without-grounding',
+        });
+        const fallbackInstruction = [
+          body.systemInstruction,
+          'A busca em tempo real está indisponível nesta resposta. Responda com conhecimento geral, sem inventar fontes, preços ou dados atuais; sinalize estimativas e incertezas.',
+        ].filter(Boolean).join('\n');
+        response = await callText([], fallbackInstruction);
+      }
       return sendJson(res, 200, {
         text: response.text || '',
-        sources: response.candidates?.[0]?.groundingMetadata?.groundingChunks || [],
+        sources: fallbackUsed
+          ? []
+          : response.candidates?.[0]?.groundingMetadata?.groundingChunks || [],
+        grounded: tools.length > 0 && !fallbackUsed,
+        fallbackUsed,
       });
     }
 

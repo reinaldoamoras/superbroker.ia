@@ -45,9 +45,14 @@ export interface AiTextOptions {
 export async function generateAiText(
   contents: unknown,
   options: AiTextOptions = {},
-): Promise<{ text: string; sources: any[] }> {
+): Promise<{ text: string; sources: any[]; grounded?: boolean; fallbackUsed?: boolean }> {
   const data = await postAi('text', { contents, ...options });
-  return { text: data.text || '', sources: data.sources || [] };
+  return {
+    text: data.text || '',
+    sources: data.sources || [],
+    grounded: data.grounded,
+    fallbackUsed: data.fallbackUsed,
+  };
 }
 
 export async function generateAiImage(prompt: string, aspectRatio?: string): Promise<string> {
