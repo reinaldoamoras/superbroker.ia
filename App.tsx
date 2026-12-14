@@ -21,6 +21,7 @@ import { PriorityProducts } from './pages/PriorityProducts';
 import { SiteGenerator } from './pages/SiteGenerator';
 import { Property, Campaign, User, UserRole, AdCreationContext, CompetitorAnalysis } from './types';
 import { signOut } from './services/supabase';
+import { SaasPlans, Onboarding, AdminMetricsPage, LegalPage, ProofDashboard } from './components/Saas';
 import { listProperties, toProperty } from './services/backendData';
 
 function userFromAuth(auth: AuthState): User {
@@ -124,6 +125,15 @@ const Workspace: React.FC<{ auth: AuthState }> = ({ auth }) => {
       {activeTab === 'training' && <Training user={user} />}
       {activeTab === 'news' && <News user={user} />}
       {activeTab === 'chat' && <Chat />}
+      {activeTab === 'plans' && <SaasPlans />}
+      {activeTab === 'proof' && <ProofDashboard />}
+      {activeTab === 'onboarding' && <Onboarding onDone={() => void auth.refreshProfile()} />}
+      {activeTab === 'admin-saas' && <AdminMetricsPage />}
+      {activeTab === 'legal' && <LegalPage />}
+      {activeTab === 'dashboard' && auth.profile && 'onboarding_completed_at' in auth.profile
+        && !auth.profile.onboarding_completed_at && (
+        <div className="mt-6"><Onboarding onDone={() => void auth.refreshProfile()} /></div>
+      )}
     </Layout>
   );
 };

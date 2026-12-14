@@ -33,15 +33,20 @@ export const Layout: React.FC<LayoutProps> = ({ children, activeTab, onTabChange
     { id: 'referral', label: 'Programa Parceiros', icon: Gift },
     { id: 'training', label: 'Treinamento & Docs', icon: GraduationCap },
     { id: 'chat', label: 'Assistente', icon: MessageSquare },
+    { id: 'plans', label: 'Planos', icon: Wallet },
+    { id: 'proof', label: 'Prova de Resultado', icon: Rocket },
+    { id: 'onboarding', label: 'Onboarding', icon: Users },
+    { id: 'admin-saas', label: 'Admin SaaS', icon: Shield },
+    { id: 'legal', label: 'Termos e Privacidade', icon: FileText },
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col md:flex-row font-sans">
-      <aside className="hidden md:flex flex-col w-64 bg-indigo-950 text-slate-300 h-screen sticky top-0 shadow-xl overflow-hidden">
+    <div className="min-h-screen bg-[#050816] flex flex-col md:flex-row font-sans">
+      <aside className="hidden md:flex flex-col w-72 sb-sidebar text-slate-300 h-screen sticky top-0 shadow-xl overflow-hidden">
         <div className="p-6">
           <div className="flex items-center gap-2 font-bold text-2xl text-white mb-1 cursor-pointer" onClick={() => onTabChange('home')}>
-            <Building2 className="text-cyan-400" />
-            <span>Super<span className="text-cyan-400">Broker</span></span>
+            <span className="sb-logo-mark w-10 h-10 rounded-xl flex items-center justify-center"><Building2 size={20}/></span>
+            <span>Super<span className="sb-gold">Broker</span></span>
           </div>
           <div className="mt-2 flex items-center gap-2">
              <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
@@ -58,10 +63,10 @@ export const Layout: React.FC<LayoutProps> = ({ children, activeTab, onTabChange
                 key={item.id}
                 onClick={() => onTabChange(item.id)}
                 className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group relative ${
-                  isActive ? 'bg-indigo-600 text-white shadow-lg' : 'hover:bg-white/5 hover:text-white'
+                  isActive ? 'sb-nav-active' : 'hover:bg-white/5 hover:text-white'
                 }`}
               >
-                <Icon size={20} className={`${isActive ? 'text-cyan-300' : 'text-slate-400 group-hover:text-white'}`} />
+                <Icon size={20} className={`${isActive ? 'text-[#e8c766]' : 'text-slate-400 group-hover:text-white'}`} />
                 <span className="font-medium">{item.label}</span>
                 {item.badge && <span className="absolute right-4 bg-red-500 text-white text-[10px] px-1.5 rounded-full border-2 border-indigo-950">!</span>}
               </button>
@@ -69,7 +74,12 @@ export const Layout: React.FC<LayoutProps> = ({ children, activeTab, onTabChange
           })}
         </nav>
 
-        <div className="p-4 bg-indigo-900/30 space-y-3">
+        <div className="p-4 border-t border-white/10 space-y-3">
+          <div className="sb-glass rounded-2xl p-3 flex items-center gap-3">
+            <div className="sb-logo-mark w-10 h-10 rounded-full flex items-center justify-center font-black">{(user?.name||'R').slice(0,1).toUpperCase()}</div>
+            <div className="min-w-0"><p className="text-white font-bold text-sm truncate">{user?.name}</p>
+            <p className="text-[11px] text-slate-400 truncate">{user?.email} · {user?.credits ?? 0} créditos IA</p></div>
+          </div>
           <button 
             onClick={() => setShowTerms(true)}
             className="flex items-center gap-2 text-xs text-slate-400 hover:text-white transition-colors w-full px-2"
@@ -86,10 +96,10 @@ export const Layout: React.FC<LayoutProps> = ({ children, activeTab, onTabChange
       </aside>
 
       {/* Mobile Top Nav */}
-      <div className="md:hidden bg-indigo-950 px-4 py-3 text-white flex justify-between items-center sticky top-0 z-50 border-b border-indigo-900 shadow-md">
+      <div className="md:hidden sb-sidebar px-4 py-3 text-white flex justify-between items-center sticky top-0 z-50 border-b border-indigo-900 shadow-md">
         <div className="flex items-center gap-2 font-black text-xl cursor-pointer" onClick={() => { onTabChange('home'); setIsMobileMenuOpen(false); }}>
-          <Building2 className="text-cyan-400" size={24} />
-          <span>Super<span className="text-cyan-400">Broker</span></span>
+          <span className="sb-logo-mark w-9 h-9 rounded-xl flex items-center justify-center"><Building2 size={18}/></span>
+          <span>Super<span className="sb-gold">Broker</span></span>
         </div>
         
         <div className="flex items-center gap-2">
@@ -108,8 +118,8 @@ export const Layout: React.FC<LayoutProps> = ({ children, activeTab, onTabChange
 
       {/* Mobile Sliding Menu Drawer */}
       {isMobileMenuOpen && (
-        <div className="md:hidden fixed inset-x-0 top-14 bottom-0 bg-indigo-950/95 backdrop-blur-md z-40 overflow-y-auto p-4 space-y-2 animate-fade-in">
-          <p className="text-[10px] font-black uppercase text-cyan-400 tracking-widest px-3 mb-2">
+        <div className="md:hidden fixed inset-x-0 top-14 bottom-0 bg-[#070b1f]/97 backdrop-blur-md z-40 overflow-y-auto p-4 space-y-2 animate-fade-in">
+          <p className="text-[10px] font-black uppercase text-[#e8c766] tracking-widest px-3 mb-2">
             Navegação Principal ({navItems.length} Módulos)
           </p>
           {navItems.map((item) => {
@@ -124,12 +134,12 @@ export const Layout: React.FC<LayoutProps> = ({ children, activeTab, onTabChange
                 }}
                 className={`w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all ${
                   isActive 
-                    ? 'bg-indigo-600 text-white font-bold shadow-lg' 
+                    ? 'sb-nav-active font-bold' 
                     : 'text-slate-300 hover:bg-white/5'
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <Icon size={18} className={isActive ? 'text-cyan-300' : 'text-slate-400'} />
+                  <Icon size={18} className={isActive ? 'text-[#e8c766]' : 'text-slate-400'} />
                   <span className="text-sm font-medium">{item.label}</span>
                 </div>
                 {item.badge && (
@@ -152,7 +162,11 @@ export const Layout: React.FC<LayoutProps> = ({ children, activeTab, onTabChange
         </div>
       )}
 
-      <main className="flex-1 overflow-y-auto h-screen p-4 md:p-8 pb-20 md:pb-8">
+      <main className="flex-1 overflow-y-auto h-screen p-4 md:p-8 pb-20 md:pb-8 bg-[radial-gradient(900px_420px_at_80%_-10%,rgba(201,162,39,.10),transparent_60%),#070b1f] text-slate-100">
+        <div className="hidden md:flex items-center justify-between mb-6">
+          <p className="text-[11px] font-black uppercase tracking-[0.28em] text-slate-400">Operação · <span className="text-[#e8c766]">{navItems.find(i=>i.id===activeTab)?.label || 'SuperBroker'}</span></p>
+          <button onClick={()=>onTabChange('plans')} className="sb-cta font-extrabold text-sm px-4 py-2 rounded-xl">Ver planos</button>
+        </div>
         {children}
       </main>
 
