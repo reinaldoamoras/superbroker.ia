@@ -16,6 +16,7 @@ export const Home: React.FC<HomeProps> = ({ properties, onBoost }) => {
   // Smart Insight State
   const [smartInsight, setSmartInsight] = useState<{answer: string, sources: any[]} | null>(null);
   const [isSearchingInsights, setIsSearchingInsights] = useState(false);
+  const [smartInsightError, setSmartInsightError] = useState<string | null>(null);
 
   // Immersive Experience State
   const [selectedImmersiveProp, setSelectedImmersiveProp] = useState<Property | null>(null);
@@ -45,11 +46,12 @@ export const Home: React.FC<HomeProps> = ({ properties, onBoost }) => {
     if (searchTerm.length < 10) return;
     setIsSearchingInsights(true);
     setSmartInsight(null);
+    setSmartInsightError(null);
     try {
         const result = await getSmartMarketInsights(searchTerm);
         setSmartInsight(result);
-    } catch (e) {
-        console.error(e);
+    } catch (e: any) {
+        setSmartInsightError(e?.message || 'A IA está indisponível agora. Tente novamente em instantes.');
     } finally {
         setIsSearchingInsights(false);
     }
@@ -124,6 +126,13 @@ export const Home: React.FC<HomeProps> = ({ properties, onBoost }) => {
           </div>
         </div>
       </div>
+
+      {smartInsightError && (
+          <div role="alert" className="bg-red-50 border border-red-200 rounded-3xl p-5 text-red-800 shadow-sm">
+              <p className="font-bold">Não foi possível gerar o insight agora.</p>
+              <p className="text-sm mt-1">{smartInsightError}</p>
+          </div>
+      )}
 
       {/* SMART INSIGHT VIEW */}
       {smartInsight && (

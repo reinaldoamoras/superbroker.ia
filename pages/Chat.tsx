@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Send, Bot, User, Sparkles } from 'lucide-react';
 import { createChatSession } from '../services/geminiService';
-import { GenerateContentResponse } from "@google/genai";
 
 export const Chat: React.FC = () => {
   const [messages, setMessages] = useState<{role: 'user' | 'model', text: string}[]>([
@@ -45,7 +44,7 @@ export const Chat: React.FC = () => {
       
       let fullText = '';
       for await (const chunk of resultStream) {
-        const c = chunk as GenerateContentResponse;
+        const c = chunk;
         if (c.text) {
           fullText += c.text;
           setMessages(prev => {

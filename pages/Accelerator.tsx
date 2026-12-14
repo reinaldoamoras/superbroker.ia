@@ -121,18 +121,6 @@ export const Accelerator: React.FC<AcceleratorProps> = ({ properties, user }) =>
   };
 
   const handleGenerateVideo = async () => {
-    // Regra do Veo: Verificar se o usuário selecionou uma chave paga (Billing) se disponível no ambiente
-    const aistudio = (window as any).aistudio;
-    if (aistudio && typeof aistudio.hasSelectedApiKey === 'function') {
-      const hasKey = await aistudio.hasSelectedApiKey();
-      if (!hasKey) {
-        if (confirm("O CineProp utiliza o modelo VEO da Google, que exige uma API Key de um projeto com faturamento ativo (GCP Billing). Deseja configurar sua chave agora?")) {
-          await aistudio.openSelectKey();
-        }
-        return;
-      }
-    }
-
     setIsVideoLoading(true);
     setVideoUrl(null);
     
@@ -154,14 +142,7 @@ export const Accelerator: React.FC<AcceleratorProps> = ({ properties, user }) =>
         const url = await generatePropertyVideo(selectedProperty, videoPrompt);
         setVideoUrl(url);
     } catch (e: any) {
-        if (e.message?.includes("Requested entity was not found")) {
-            showNotify("Sua chave API precisa ser de um projeto com faturamento ativo (ai.google.dev/gemini-api/docs/billing).", "error");
-            if (typeof window !== 'undefined' && (window as any).aistudio?.openSelectKey) {
-              await (window as any).aistudio.openSelectKey();
-            }
-        } else {
-            showNotify("Erro ao gerar vídeo. Certifique-se de que sua conta possui acesso ao modelo Veo.", "error");
-        }
+        showNotify(e?.message || "Erro ao gerar vídeo. Tente novamente em instantes.", "error");
     } finally {
         clearInterval(interval);
         setIsVideoLoading(false);

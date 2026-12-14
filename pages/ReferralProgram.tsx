@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { User, Property, ReferralStat } from '../types';
 import { Gift, Copy, Share2, TrendingUp, DollarSign, Award, Trophy, ChevronRight, CheckCircle, MessageCircle, ArrowRight, Wallet, Info, Users, Smartphone, Zap, QrCode, Calculator, ShieldCheck, Camera, Download, Loader2, Sparkles, Instagram } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
-import { GoogleGenAI } from "@google/genai";
+import { generateAIImage } from '../services/geminiService';
 
 interface ReferralProgramProps {
   user: User;
@@ -62,22 +62,10 @@ export const ReferralProgram: React.FC<ReferralProgramProps> = ({ user, properti
   const handleGenerateLogo = async () => {
     setIsGeneratingLogo(true);
     try {
-      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
       const prompt = `A professional and ultra-modern minimalist logo for a real estate AI app called 'SuperBroker IA'. The icon should be a stylized, futuristic house shape combined with a subtle digital spark or circuit pattern. Colors: Deep Indigo (#1e1b4b) and Vibrant Cyan (#22d3ee). Solid white background, centered, high quality, suitable for Instagram profile picture.`;
-      
-      const response = await ai.models.generateContent({
-        model: 'gemini-2.5-flash-image',
-        contents: { parts: [{ text: prompt }] },
-        config: { imageConfig: { aspectRatio: "1:1" } }
-      });
-
-      for (const part of response.candidates[0].content.parts) {
-        if (part.inlineData) {
-          setGeneratedLogo(`data:image/png;base64,${part.inlineData.data}`);
-          triggerNotify('Nova logo gerada com sucesso pela IA!');
-          break;
-        }
-      }
+      const image = await generateAIImage(prompt, '1:1');
+      setGeneratedLogo(image);
+      triggerNotify('Nova logo gerada com sucesso pela IA!');
     } catch (error) {
       console.error("Erro ao gerar logo:", error);
       triggerNotify("Não foi possível gerar a logo agora. Tente novamente em instantes.");

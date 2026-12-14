@@ -1,8 +1,6 @@
 
-import { GoogleGenAI } from "@google/genai";
+import { generateAiText } from "./aiClient";
 import { Property, ArcadsActor, ArcadsVideoRequest, ArcadsVideoResponse } from "../types";
-
-const getAI = () => new GoogleGenAI({ apiKey: process.env.API_KEY || '' });
 
 // Mock Actors for Arcads
 export const ARCADS_ACTORS: ArcadsActor[] = [
@@ -36,7 +34,6 @@ export const ARCADS_ACTORS: ArcadsActor[] = [
  * Generates a persuasive script for Arcads AI actor using Gemini
  */
 export const generateArcadsScript = async (property: Property, tone: string): Promise<string> => {
-  const ai = getAI();
   const prompt = `
     Escreva um roteiro curto (máximo 45 segundos de fala) para um anúncio de vídeo imobiliário.
     Um ator de IA irá ler este roteiro.
@@ -48,25 +45,16 @@ export const generateArcadsScript = async (property: Property, tone: string): Pr
     Não inclua direções de cena, apenas o texto que o ator deve falar.
   `;
 
-  const response = await ai.models.generateContent({
-    model: 'gemini-3-flash-preview',
-    contents: prompt
-  });
+  const { text } = await generateAiText(prompt);
 
-  return response.text || "Olá! Conheça esta oportunidade incrível que acabo de encontrar para você.";
+  return text || "Olá! Conheça esta oportunidade incrível que acabo de encontrar para você.";
 };
 
 /**
  * Simulates sending a request to Arcads API to generate a video
  */
 export const generateArcadsVideo = async (request: ArcadsVideoRequest): Promise<ArcadsVideoResponse> => {
-  // In a real implementation, this would be a fetch call to Arcads API
-  // const response = await fetch('https://api.arcads.ai/v1/generate', {
-  //   method: 'POST',
-  //   headers: { 'Authorization': `Bearer ${process.env.ARCADS_API_KEY}`, 'Content-Type': 'application/json' },
-  //   body: JSON.stringify(request)
-  // });
-  
+  // Integração Arcads real deve rodar no servidor, nunca com chave no cliente.
   console.log("Requesting Arcads Video with script:", request.script);
   
   // Simulate API delay
