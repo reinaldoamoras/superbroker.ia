@@ -24,7 +24,21 @@ export interface Property {
   features: string[];
   isPremium?: boolean;
   isDraft?: boolean;
-  integrations?: ('airbnb' | 'booking' | 'zap' | 'olx' | 'quintoandar' | 'botconversa')[];
+  integrations?: ('airbnb' | 'booking' | 'zap' | 'olx' | 'quintoandar' | 'botconversa' | 'orulo' | 'nonstop' | 'dwv')[];
+  b2bSource?: 'orulo' | 'nonstop' | 'dwv';
+  developerName?: string;
+  salesVelocityScore?: number; // 0-100 score de absorção de mercado
+  unitsSoldPercentage?: number; // porcentagem vendida
+  isBestSeller?: boolean;
+  aiDifferentiators?: string[];
+  investmentPotential?: string;
+  commissionRate?: number; // % comissão
+  deliveryDate?: string;
+  constructionStage?: 'Lançamento' | 'Em Obras' | 'Pronto para Morar';
+  priorityRank?: number;
+  totalUnits?: number;
+  availableUnits?: number;
+  pricePerSquareMeter?: number;
 }
 
 export interface FlowNode {
@@ -39,7 +53,7 @@ export interface FlowNode {
   };
 }
 
-export type CampaignChannel = 'Meta' | 'Google' | 'TikTok' | 'Email' | 'WhatsApp' | 'LinkedIn' | 'Automation';
+export type CampaignChannel = 'Meta' | 'Google' | 'TikTok' | 'Email' | 'WhatsApp' | 'LinkedIn' | 'Automation' | 'Arcads';
 
 export interface Campaign {
   id: string;
@@ -194,4 +208,37 @@ export interface ReferralStat {
     signups?: number;
     potentialCommission: number;
     status: 'active' | 'converted' | 'pending';
+}
+
+export interface ArcadsActor {
+  id: string;
+  name: string;
+  gender: 'male' | 'female';
+  ageRange: string;
+  style: string;
+  thumbnailUrl: string;
+}
+
+export interface ArcadsVideoRequest {
+  actorId: string;
+  script: string;
+  emotion?: 'happy' | 'serious' | 'energetic' | 'calm';
+  voiceId?: string;
+}
+
+export interface ArcadsVideoResponse {
+  id: string;
+  status: 'pending' | 'completed' | 'failed';
+  videoUrl?: string;
+}
+
+export type B2BPlatform = 'orulo' | 'nonstop' | 'dwv';
+
+export interface B2BScanStats {
+  lastScannedAt: string;
+  totalDevelopmentsMonitored: number;
+  totalVGVMonitored: number;
+  bestSellersIdentified: number;
+  platformsActive: B2BPlatform[];
+  averageAbsorptionRate: number;
 }

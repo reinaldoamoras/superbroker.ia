@@ -13,7 +13,10 @@ import { News } from './pages/News';
 import { TeamManagement } from './pages/TeamManagement';
 import { ReferralProgram } from './pages/ReferralProgram';
 import { Accelerator } from './pages/Accelerator';
+import { PriorityProducts } from './pages/PriorityProducts';
+import { SiteGenerator } from './pages/SiteGenerator';
 import { Property, Campaign, User, UserRole, AdCreationContext, CompetitorAnalysis } from './types';
+import { INITIAL_B2B_DEVELOPMENTS } from './services/b2bScraperService';
 
 const MOCK_BROKER_USER: User = {
   id: 'u1',
@@ -28,7 +31,7 @@ const MOCK_BROKER_USER: User = {
   performance: { leads: 120, sales: 4, conversionRate: 3.3, avgCycleDays: 45 }
 };
 
-const MOCK_PROPERTIES: Property[] = [
+const BASE_PROPERTIES: Property[] = [
   {
     id: 'p1',
     title: 'Apartamento de Luxo no Jardins',
@@ -44,12 +47,14 @@ const MOCK_PROPERTIES: Property[] = [
     features: ['Piscina', 'Academia', 'Portaria 24h', 'Varanda Gourmet'],
     isPremium: true,
     integrations: ['zap', 'quintoandar']
-  }
+  },
+  ...INITIAL_B2B_DEVELOPMENTS
 ];
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('home');
   const [user, setUser] = useState<User | null>(MOCK_BROKER_USER);
+  const [properties, setProperties] = useState<Property[]>(BASE_PROPERTIES);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [adCreationContext, setAdCreationContext] = useState<AdCreationContext | undefined>(undefined);
 
@@ -63,6 +68,20 @@ export default function App() {
     setActiveTab('superads');
   };
 
+  const handleSelectForAds = (property: Property) => {
+    setAdCreationContext({ preSelectedProperty: property });
+    setActiveTab('superads');
+  };
+
+  const handleSelectForArcads = (property: Property) => {
+    // Navigate to accelerator where Arcads is ready
+    setActiveTab('accelerator');
+  };
+
+  const handleSelectForContract = (property: Property) => {
+    setActiveTab('contracts');
+  };
+
   return (
     <Layout 
       activeTab={activeTab} 
@@ -70,15 +89,59 @@ export default function App() {
       onLogout={() => setUser(null)}
       user={user || MOCK_BROKER_USER}
     >
-      {activeTab === 'home' && <Home properties={MOCK_PROPERTIES} onBoost={() => setActiveTab('superads')} />}
-      {activeTab === 'accelerator' && <Accelerator properties={MOCK_PROPERTIES} user={user || MOCK_BROKER_USER} />}
-      {activeTab === 'dashboard' && <Dashboard campaigns={campaigns} properties={MOCK_PROPERTIES} />}
-      {activeTab === 'financial' && <Financial user={user || MOCK_BROKER_USER} onUpdateCredits={handleUpdateCredits} />}
-      {activeTab === 'integrations' && <Integrations />}
-      {activeTab === 'contracts' && <Contracts properties={MOCK_PROPERTIES} user={user || MOCK_BROKER_USER} />}
-      {activeTab === 'superads' && <AdCreator properties={MOCK_PROPERTIES} user={user || MOCK_BROKER_USER} onCampaignCreated={(c) => setCampaigns([c, ...campaigns])} onCancel={() => setActiveTab('home')} />}
+      {activeTab === 'home' && (
+        <Home 
+          properties={properties} 
+          onBoost={(prop) => handleSelectForAds(prop)} 
+        />
+      )}
+      {activeTab === 'site-generator' && (
+        <SiteGenerator 
+          properties={properties} 
+          user={user || MOCK_BROKER_USER}
+          onSelectPropertyForAds={handleSelectForAds}
+        />
+      )}
+      {activeTab === 'priority-products' && (
+        <PriorityProducts 
+          user={user || MOCK_BROKER_USER}
+          onSelectPropertyForAds={handleSelectForAds}
+          onSelectPropertyForArcads={handleSelectForArcads}
+          onSelectPropertyForContract={handleSelectForContract}
+        />
+      )}
+      {activeTab === 'accelerator' && (
+        <Accelerator properties={properties} user={user || MOCK_BROKER_USER} />
+      )}
+      {activeTab === 'dashboard' && (
+        <Dashboard campaigns={campaigns} properties={properties} />
+      )}
+      {activeTab === 'financial' && (
+        <Financial user={user || MOCK_BROKER_USER} onUpdateCredits={handleUpdateCredits} />
+      )}
+      {activeTab === 'integrations' && (
+        <Integrations onNavigateToPriorityProducts={() => setActiveTab('priority-products')} />
+      )}
+      {activeTab === 'contracts' && (
+        <Contracts properties={properties} user={user || MOCK_BROKER_USER} />
+      )}
+      {activeTab === 'superads' && (
+        <AdCreator 
+          properties={properties} 
+          user={user || MOCK_BROKER_USER} 
+          creationContext={adCreationContext}
+          onCampaignCreated={(c) => {
+            setCampaigns([c, ...campaigns]);
+            setAdCreationContext(undefined);
+          }} 
+          onCancel={() => {
+            setAdCreationContext(undefined);
+            setActiveTab('home');
+          }} 
+        />
+      )}
       {activeTab === 'spy' && <MarketSpy onGenerateCounterCampaign={handleCounterCampaign} />}
-      {activeTab === 'referral' && <ReferralProgram user={user || MOCK_BROKER_USER} properties={MOCK_PROPERTIES} />}
+      {activeTab === 'referral' && <ReferralProgram user={user || MOCK_BROKER_USER} properties={properties} />}
       {activeTab === 'team' && <TeamManagement user={user || MOCK_BROKER_USER} />}
       {activeTab === 'training' && <Training user={user || MOCK_BROKER_USER} />}
       {activeTab === 'news' && <News user={user || MOCK_BROKER_USER} />}
