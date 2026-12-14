@@ -22,6 +22,8 @@ export const Layout: React.FC<LayoutProps> = ({ children, activeTab, onTabChange
     { id: 'priority-products', label: 'Prioridades (Órulo/DWV)', icon: Sparkles, badge: 'IA' },
     { id: 'accelerator', label: 'Acelerador Turbo', icon: Rocket, badge: 1 },
     { id: 'dashboard', label: 'Painel', icon: LayoutDashboard },
+    { id: 'sales-machine', label: 'Máquina de Vendas', icon: Zap },
+    { id: 'broker-suite', label: 'Central do Corretor', icon: Users },
     { id: 'my-data', label: 'Meus Imóveis e Leads', icon: Building2 },
     { id: 'financial', label: 'Financeiro', icon: Wallet },
     { id: 'integrations', label: 'Integrações', icon: Workflow },

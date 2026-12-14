@@ -4,6 +4,8 @@ import { AuthGate, type AuthState } from './components/AuthGate';
 import { Home } from './pages/Home';
 import { Dashboard } from './pages/Dashboard';
 import { MyData } from './pages/MyData';
+import { SalesMachine } from './pages/SalesMachine';
+import { BrokerSuite } from './pages/BrokerSuite';
 import { AdCreator } from './pages/AdCreator';
 import { Chat } from './pages/Chat';
 import { MarketSpy } from './pages/MarketSpy';
@@ -76,6 +78,8 @@ const Workspace: React.FC<{ auth: AuthState }> = ({ auth }) => {
       {activeTab === 'dashboard' && (
         <Dashboard profile={auth.profile} onNavigate={setActiveTab} />
       )}
+      {activeTab === 'sales-machine' && <SalesMachine />}
+      {activeTab === 'broker-suite' && <BrokerSuite />}
       {activeTab === 'my-data' && (
         <MyData onChanged={() => { void loadProperties(); void auth.refreshProfile(); }} />
       )}
